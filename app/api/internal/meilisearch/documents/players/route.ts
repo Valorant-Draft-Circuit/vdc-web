@@ -1,139 +1,32 @@
 import { rejectUnlessSearchAdmin } from "@/lib/auth/internalAuth";
-import { meilisearchClient } from "@/lib/meilisearch/meilisearch";
-import { prisma } from "@/lib/prisma";
-import { LeagueStatus } from "@prisma/client";
+import { runPlayerIndexSync } from "@/lib/meilisearch/syncSchedule";
 import { NextRequest, NextResponse } from "next/server";
-import { determineTier } from "@/lib/common/tier";
 
+/**
+ * Manual trigger for the same rebuild the daily schedule runs. Replies once
+ * the work is queued; the search server finishes indexing in the background.
+ */
 export async function GET(request: NextRequest) {
   const rejection = await rejectUnlessSearchAdmin(request);
   if (rejection) return rejection;
 
-  const players = await getPlayers();
-  if (!players || !Array.isArray(players)) {
-    return NextResponse.json(
-      { message: "No players provided", status: 400 },
-      { status: 400 },
-    );
-  }
-
   try {
-    const index = meilisearchClient.getIndex("players");
-    const task = await index.addDocuments(players);
-    const result = await meilisearchClient.waitForTaskCompletion(task.taskUid);
-
-    return NextResponse.json({
-      message: "Player documents added",
-      task: result,
-      status: 200,
-    });
+    const result = await runPlayerIndexSync("manual");
+    if (!result) {
+      return NextResponse.json(
+        { message: "A rebuild is already running", status: 409 },
+        { status: 409 },
+      );
+    }
+    return NextResponse.json(
+      { message: "Player documents queued", ...result, status: 202 },
+      { status: 202 },
+    );
   } catch (error) {
     console.error("[search] bulk player document update failed", error);
     return NextResponse.json(
-      { message: "Failed to add player documents", status: 400 },
-      { status: 400 },
+      { message: "Failed to add player documents", status: 500 },
+      { status: 500 },
     );
   }
-}
-
-async function getPlayers() {
-  const users = await prisma.user.findMany({
-    select: {
-      id: true,
-      name: true,
-      image: true,
-      banner: true,
-      Accounts: {
-        where: { provider: "discord" },
-        select: {
-          providerAccountId: true,
-        },
-      },
-      Team: {
-        select: {
-          name: true,
-          tier: true,
-          Franchise: {
-            select: {
-              slug: true,
-              Brand: {
-                select: {
-                  logo: true,
-                },
-              },
-            },
-          },
-        },
-      },
-      PrimaryRiotAccount: {
-        select: {
-          riotIGN: true,
-          MMR: {
-            select: {
-              mmrEffective: true,
-            },
-          },
-        },
-      },
-      Status: {
-        where: {
-          AND: [
-            { leagueStatus: { not: LeagueStatus.UNREGISTERED } },
-            { leagueStatus: { not: LeagueStatus.RETIRED } },
-            { leagueStatus: { not: LeagueStatus.PENDING } },
-          ],
-        },
-        select: {
-          leagueStatus: true,
-        },
-      },
-    },
-  });
-
-  return await Promise.all(
-    users.map(async (user) => {
-      const isFreeAgent = user.PrimaryRiotAccount?.MMR && !user.Team;
-      const isUnregistered =
-        user.Status?.leagueStatus === LeagueStatus.UNREGISTERED;
-      const mmr = user.PrimaryRiotAccount?.MMR?.mmrEffective ?? null;
-
-      if (isFreeAgent) {
-        return {
-          id: user.id,
-          banner: user?.banner,
-          discordId: user.Accounts[0]?.providerAccountId || null,
-          discordName: user.name,
-          riotIGN: user.PrimaryRiotAccount?.riotIGN || null,
-          tier: await determineTier(mmr),
-          leagueStatus: user.Status?.leagueStatus || null,
-          image: user.image,
-        };
-      } else if (isUnregistered) {
-        return {
-          id: user.id,
-          banner: user?.banner,
-          discordId: user.Accounts[0]?.providerAccountId || null,
-          discordName: user.name,
-          riotIGN: user.PrimaryRiotAccount?.riotIGN || null,
-          leagueStatus: user.Status?.leagueStatus || null,
-          image: user.image,
-        };
-      }
-      return {
-        id: user.id,
-        banner: user?.banner,
-        discordId: user.Accounts[0]?.providerAccountId || null,
-        discordName: user.name,
-        riotIGN: user.PrimaryRiotAccount?.riotIGN || null,
-        tier: user?.Team?.tier
-          ? user?.Team?.tier
-          : (await determineTier(mmr)) || null,
-        teamName: user.Team?.name || null,
-        franchiseSlug: user.Team?.Franchise.slug || null,
-        franchiseLogo: user.Team?.Franchise?.Brand?.logo || null,
-        leagueStatus: user.Status?.leagueStatus || null,
-        image: user.image || null,
-      };
-    }),
-  );
 }
