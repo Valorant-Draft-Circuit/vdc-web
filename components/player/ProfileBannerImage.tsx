@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { isAnimatedImage } from "@/lib/common/avatar";
+import { imageSourceProps } from "@/lib/common/imageSource";
 import { fetchFreshDiscordMedia } from "@/lib/common/discordMedia";
 
 type Props = {
@@ -52,7 +52,7 @@ export default function ProfileBannerImage({
       src={src}
       fill
       sizes="100vw"
-      unoptimized={isAnimatedImage(src)}
+      {...imageSourceProps(src)}
       onError={handleError}
       className={className}
     />
