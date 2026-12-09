@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { isAnimatedImage } from "@/lib/common/avatar";
+import { imageSourceProps } from "@/lib/common/imageSource";
 import { fetchFreshDiscordMedia } from "@/lib/common/discordMedia";
 
 function initials(name: string): string {
@@ -73,7 +73,7 @@ export default function PlayerAvatar({
         alt={name}
         width={pixels}
         height={pixels}
-        unoptimized={isAnimatedImage(currentImage)}
+        {...imageSourceProps(currentImage)}
         onError={handleError}
         className={`${sizeClass} flex-none ${shapeClass} object-cover`}
       />

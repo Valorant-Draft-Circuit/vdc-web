@@ -9,7 +9,8 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { isUserPlaying } from "@/lib/common/player";
 import PlayerAvatar from "@/components/theme/PlayerAvatar";
-import { avatarColor, isAnimatedImage } from "@/lib/common/avatar";
+import { avatarColor } from "@/lib/common/avatar";
+import { imageSourceProps } from "@/lib/common/imageSource";
 import { fetchFreshDiscordMedia } from "@/lib/common/discordMedia";
 
 export default function PlayerCard({
@@ -57,7 +58,7 @@ export default function PlayerCard({
           src={bannerSrc ?? ""}
           fill
           sizes="100vw"
-          unoptimized={isAnimatedImage(bannerSrc ?? "")}
+          {...imageSourceProps(bannerSrc ?? "")}
           className="absolute pointer-events-none inset-0 object-cover -z-10 brightness-40 dark:brightness-20 rounded-xl"
         />
       )}
