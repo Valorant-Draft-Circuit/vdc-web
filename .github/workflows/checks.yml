@@ -1,0 +1,48 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Test, typecheck and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true # prisma/ (the schema; install runs prisma generate)
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6 # version from package.json's packageManager
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # lib/telemetry's tests include nextContract.test.ts, which fails when a Next upgrade
+      # changes the tracing internals the telemetry code reads
+      - name: Test
+        run: pnpm test
+
+      # next-env.d.ts and the route types are gitignored; next build and next dev normally write them
+      - name: Generate Next.js types
+        run: pnpm exec next typegen
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
