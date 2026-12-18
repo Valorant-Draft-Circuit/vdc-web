@@ -2,15 +2,9 @@ import NextAuth from "next-auth";
 import Discord from "next-auth/providers/discord";
 import { CustomPrismaAdapter } from "./adapter";
 import { Adapter } from "next-auth/adapters";
-import { prisma } from "../prisma";
 import { OAuthConfig } from "next-auth/providers";
-import { updatePlayerDocument } from "@/lib/meilisearch/updatePlayerDocument";
-import {
-  DISCORD_GUILD_ID,
-  fetchGuildMember,
-  getGuildMediaSource,
-  getMediaSource,
-} from "@/lib/common/discord";
+import { reportRiotRelinkAttempt } from "./riotRelink";
+import { onLinkAccount, onSignIn } from "./signInEvents";
 
 declare module "next-auth" {
   interface User {
@@ -59,6 +53,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   ],
   pages: {
     signIn: "/signin",
+    // Server-side failures too (Auth.js's own page just says "Server error"),
+    // so players get the same message and a pointer to open a ticket.
+    error: "/signin",
   },
   adapter: CustomPrismaAdapter as Adapter,
   session: {
@@ -66,11 +63,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   callbacks: {
     signIn: async ({ account }) => {
+      if (account?.provider !== "riot") return true;
       // Riot is link-only: it can be attached to a signed-in Discord user,
       // but can never create a user or start a session on its own.
-      if (account?.provider === "riot" && !(await hasActiveSession())) {
-        return "/signin?error=riot-link-only";
-      }
+      const userId = await currentUserId();
+      if (!userId) return "/signin?error=riot-link-only";
+      // A Riot account that's linked to someone else is refused after this
+      // (Auth.js's OAuthAccountNotLinked, or Prisma's unique key on
+      // providerAccountId); this records who tried, for staff to follow up.
+      await reportRiotRelinkAttempt(account.providerAccountId, userId);
       return true;
     },
     redirect: ({ url, baseUrl }) => {
@@ -100,143 +101,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
   },
   events: {
-    async signIn({ user, account, isNewUser }) {
-      if (isNewUser) {
-        await createNewUser(user);
-      }
-      await updateMeilisearch(user);
-      if (account?.provider === "riot") {
-        await handleRiotCallback(account, user);
-      }
-      if (account?.provider === "discord") {
-        await handleDiscordCallback(account, user);
-      }
-    },
+    signIn: onSignIn,
+    linkAccount: onLinkAccount,
   },
 });
 
-async function hasActiveSession(): Promise<boolean> {
+async function currentUserId(): Promise<string | null> {
   try {
     const session = await auth();
-    return Boolean(session?.user?.id);
+    return session?.user?.id ?? null;
   } catch (error) {
     console.error("[auth] could not read the current session", error);
-    return false;
-  }
-}
-
-async function updateMeilisearch(user) {
-  try {
-    await updatePlayerDocument(user.id);
-  } catch (err) {
-    console.warn("Unable to update meilisearch player document", err);
-  }
-}
-async function createNewUser(user) {
-  await prisma.status.create({
-    data: {
-      userID: user.id as string,
-      contractStatus: null,
-      contractRemaining: null,
-    },
-  });
-}
-
-async function handleRiotCallback(account, user) {
-  const userInfoVal = await fetch(
-    "https://americas.api.riotgames.com/riot/account/v1/accounts/me",
-    {
-      headers: { Authorization: `Bearer ${account.access_token}` },
-    }
-  ).then((res) => res.json());
-
-  const vdcUser = await prisma.user.findUnique({
-    where: {
-      id: user.id,
-    },
-  });
-
-  if (vdcUser) {
-    await prisma.account.upsert({
-      where: {
-        providerAccountId: userInfoVal.puuid,
-      },
-      update: {
-        access_token: account.access_token,
-        refresh_token: account.refresh_token,
-        riotIGN: userInfoVal.gameName + "#" + userInfoVal.tagLine,
-      },
-      create: {
-        userId: user.id!,
-        type: "oauth",
-        provider: "riot",
-        providerAccountId: userInfoVal.puuid,
-        access_token: account.access_token,
-        refresh_token: account.refresh_token,
-        riotIGN: userInfoVal.gameName + "#" + userInfoVal.tagLine,
-      },
-    });
-
-    if (!user.primaryRiotAccountID) {
-      await prisma.user.update({
-        where: {
-          id: user.id,
-        },
-        data: {
-          primaryRiotAccountID: userInfoVal.puuid,
-        },
-      });
-    }
-  }
-}
-
-async function handleDiscordCallback(account, user) {
-  const freshProfile = await fetch("https://discord.com/api/v10/users/@me", {
-    headers: {
-      Authorization: `Bearer ${account.access_token}`,
-    },
-  }).then((res) => res.json());
-
-  const { avatar, id, banner } = freshProfile;
-
-  const member = await fetchGuildMember(id);
-  const imageSrc =
-    getGuildMediaSource(member?.avatar ?? null, "avatar", DISCORD_GUILD_ID, id) ??
-    getMediaSource(avatar, "avatar", id);
-  const bannerSrc =
-    getGuildMediaSource(member?.banner ?? null, "banner", DISCORD_GUILD_ID, id) ??
-    getMediaSource(banner, "banner", id);
-
-  if (!imageSrc) return;
-
-  const existingUser = await prisma.user.findUnique({
-    where: { id: user.id },
-    select: { image: true, banner: true },
-  });
-
-  if (!existingUser) {
-    console.warn(
-      `User with ID ${user.id} not found in DB yet. Skipping image update.`
-    );
-    return;
-  }
-
-  const existingBanner = existingUser.banner ?? null;
-
-  const dataToUpdate: Record<string, string | null> = {};
-
-  if (existingUser.image !== imageSrc) {
-    dataToUpdate.image = imageSrc;
-  }
-
-  if (existingBanner !== bannerSrc) {
-    dataToUpdate.banner = bannerSrc;
-  }
-
-  if (Object.keys(dataToUpdate).length > 0) {
-    await prisma.user.update({
-      where: { id: user.id },
-      data: dataToUpdate,
-    });
+    return null;
   }
 }
