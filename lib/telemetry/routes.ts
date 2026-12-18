@@ -49,7 +49,8 @@ export function clientSpanName(method: string, url: URL, ownHosts: ReadonlySet<s
     url.hostname === "vdc.gg" || url.hostname.endsWith(".vdc.gg") || ownHosts.has(url.hostname);
   if (!isDiscord && !isOwn) return `${method} ${url.host}`;
 
-  const path = redactSecrets(url.pathname).replace(isDiscord ? /^\/api\/v\d+(?=\/)/ : /^$/, "");
+  const redacted = redactSecrets(url.pathname);
+  const path = isDiscord ? redacted.replace(/^\/api\/v\d+(?=\/)/, "") : redacted;
   const route = path
     .split("/")
     .map((segment) => {

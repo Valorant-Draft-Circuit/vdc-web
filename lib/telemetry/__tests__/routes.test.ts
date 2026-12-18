@@ -48,6 +48,10 @@ describe("clientSpanName", () => {
     expect(clientSpanName("GET", new URL("https://numbers.vdc.gg/players/42"), none)).toBe(
       "GET numbers.vdc.gg /players/:id",
     );
+    // Only Discord's /api/vN prefix is dropped
+    expect(clientSpanName("GET", new URL("https://vdc.gg/api/v1/players/42"), none)).toBe(
+      "GET vdc.gg /api/v1/players/:id",
+    );
   });
 
   it("names other hosts by host only", () => {
