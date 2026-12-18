@@ -6,6 +6,12 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      # SDK and exporter versions have to move together
+      opentelemetry:
+        patterns: ["@opentelemetry/*"]
+      # @prisma/instrumentation's major version has to match @prisma/client's
+      prisma:
+        patterns: ["prisma", "@prisma/*"]
       minor-and-patch:
         update-types: [minor, patch]
 
