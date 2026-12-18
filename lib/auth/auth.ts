@@ -24,6 +24,10 @@ export const RiotProvider = (): OAuthConfig<RiotProfile> => ({
   clientId: process.env.RIOT_CLIENT_ID!,
   clientSecret: process.env.RIOT_CLIENT_SECRET!,
   issuer: "https://auth.riotgames.com",
+  // Save none of Riot's tokens on the Account row: nothing uses them after the
+  // link (the bot reads Riot IDs by PUUID with the API key). Sign-in events
+  // still get them for the one Riot ID refresh during the link itself.
+  account: () => ({}),
   async profile(_, tokens) {
     const res = await fetch(
       "https://americas.api.riotgames.com/riot/account/v1/accounts/me",

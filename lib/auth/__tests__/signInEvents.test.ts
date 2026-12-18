@@ -108,13 +108,13 @@ describe("sign-in events", () => {
     expect(errors).toHaveBeenCalledTimes(2);
   });
 
-  it("refreshes the Riot ID and tokens on the player's own row and sets a primary", async () => {
+  it("refreshes the Riot ID on the player's own row, without saving tokens, and sets a primary", async () => {
     respond({ "accounts/me": { status: 200, body: { puuid: "puuid-1", gameName: "New Name", tagLine: "NA1" } } });
     await onSignIn({ user: { id: "user-1" }, account: riotAccount });
     expect(argsOf("account.updateMany")).toEqual([
       {
         where: { provider: "riot", providerAccountId: "puuid-1", userId: "user-1" },
-        data: { riotIGN: "New Name#NA1", access_token: "riot-access", refresh_token: "riot-refresh" },
+        data: { riotIGN: "New Name#NA1" },
       },
     ]);
     expect(argsOf("user.updateMany")).toEqual([

@@ -105,14 +105,11 @@ async function refreshRiotAccount(account: Account, userId: string): Promise<voi
   if (puuid !== account.providerAccountId || !gameName || !tagLine) {
     throw new Error("Riot accounts/me didn't match the linked account");
   }
-  // Only ever this player's own row; never another player's.
+  // Only ever this player's own row; never another player's. Riot's tokens
+  // aren't saved (see RiotProvider's account()).
   await prisma.account.updateMany({
     where: { provider: "riot", providerAccountId: puuid, userId },
-    data: {
-      riotIGN: `${gameName}#${tagLine}`,
-      access_token: account.access_token,
-      refresh_token: account.refresh_token,
-    },
+    data: { riotIGN: `${gameName}#${tagLine}` },
   });
 }
 
