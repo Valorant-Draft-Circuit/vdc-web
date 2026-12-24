@@ -31,6 +31,12 @@ describe("toLogRecord", () => {
     expect(toLogRecord("error", [new TypeError("bad")]).body).toBe("TypeError: bad");
   });
 
+  it("adds the error when the text is only a symbol, as Next logs request errors", () => {
+    const record = toLogRecord("error", ["\u2a2f", new TypeError("bad body")]);
+    expect(record.body).toBe("\u2a2f TypeError: bad body");
+    expect(record.attributes["exception.message"]).toBe("bad body");
+  });
+
   it("formats other arguments like console does", () => {
     const record = toLogRecord("warn", ["x", { a: 1 }]);
     expect(record.severityNumber).toBe(13);
