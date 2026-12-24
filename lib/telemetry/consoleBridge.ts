@@ -27,6 +27,7 @@ const MAX_TEXT = 16_384;
 const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g;
 // [search] ..., [ws - m42] ..., [player-search] ...
 const TAG = /^\[([a-z][a-z0-9-]*)(?=[\]\s])/i;
+const HAS_WORDS = /[\p{L}\p{N}]/u;
 
 function isError(value: unknown): value is Error {
   return value instanceof Error || types.isNativeError(value);
@@ -49,7 +50,8 @@ export function toLogRecord(level: ConsoleLevel, args: unknown[]): BridgedLogRec
   const attributes: Record<string, string> = {};
 
   if (error) {
-    if (!body) body = clean(`${error.name}: ${error.message}`);
+    // Next logs request errors as console.error("⨯", error), which says nothing without the error
+    if (!HAS_WORDS.test(body)) body = clean(`${body} ${error.name}: ${error.message}`.trim());
     attributes["exception.type"] = error.name;
     attributes["exception.message"] = clean(error.message);
     if (error.stack) attributes["exception.stacktrace"] = clean(error.stack);
