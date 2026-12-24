@@ -110,6 +110,7 @@ export default function TeamMapTable({ rows }: { rows: TeamMapRow[] }) {
                             src={row.splashUrl}
                             alt={row.map}
                             fill
+                            sizes="112px"
                             className="object-cover brightness-75"
                           />
                         </div>

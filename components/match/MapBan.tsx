@@ -74,8 +74,9 @@ export default function MapBan({
         <Image
           alt={mapBan.map ?? ""}
           src={MAP_LIST_URL(mapUuid)}
-          width={5000}
-          height={5000}
+          width={1920}
+          height={1080}
+          sizes="(min-width: 1280px) 540px, 100vw"
           className={`absolute inset-0 -z-10 size-full object-cover rounded-lg ${
             isBan || isDiscard
               ? "grayscale brightness-35 dark:brightness-30"
@@ -100,8 +101,8 @@ export default function MapBan({
           <Image
             alt={decidingTeam?.name ?? ""}
             src={`${TEAM_LOGOS_URL}${decidingTeam?.Franchise.Brand?.logo}`}
-            width={5000}
-            height={5000}
+            width={80}
+            height={80}
             className="size-10 xl:size-20"
           />
         </div>

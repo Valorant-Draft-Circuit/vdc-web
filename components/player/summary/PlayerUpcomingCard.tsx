@@ -81,8 +81,8 @@ function UpcomingRow({
         <Image
           src={logoSrc}
           alt={String(opponentId)}
-          width={500}
-          height={500}
+          width={40}
+          height={40}
           className="size-6 rounded-sm"
         />
         <h1 className="text-sm">{opponentName}</h1>

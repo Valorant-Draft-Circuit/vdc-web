@@ -69,8 +69,8 @@ function HomeBadge({ home, tier }: { home: Team; tier: Tier }) {
         <Image
           src={`${TEAM_LOGOS_URL}${home.logo}`}
           alt={home.slug}
-          width={250}
-          height={250}
+          width={64}
+          height={64}
           className="w-12 h-auto sm:w-15 xl:w-16 drop-shadow-md mr-0"
         />
       </div>
@@ -91,8 +91,8 @@ function AwayBadge({ away, tier }: { away: Team; tier: Tier }) {
         <Image
           src={`${TEAM_LOGOS_URL}${away.logo}`}
           alt={away.slug}
-          width={250}
-          height={250}
+          width={64}
+          height={64}
           className="w-12 h-auto sm:w-15 xl:w-16 drop-shadow-md ml-0"
         />
         <h1 className="hidden sm:block text-sm sm:text-md xl:text-xl break-words">

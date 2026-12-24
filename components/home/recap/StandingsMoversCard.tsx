@@ -32,6 +32,7 @@ export default function StandingsMoversCard({ movers, showTierDots }: Props) {
                     src={`${TEAM_LOGOS_URL}${mover.teamLogo}`}
                     alt={mover.teamName}
                     fill
+                    sizes="40px"
                     className="object-contain"
                   />
                 )}

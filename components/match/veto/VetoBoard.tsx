@@ -67,6 +67,11 @@ export default function VetoBoard({
   variant?: "page" | "broadcast";
 }) {
   const isBroadcast = variant === "broadcast";
+  // Tiles are narrow but tall, and the 16:9 map art is cropped to fill them, so
+  // it has to be as wide as 16:9 of the tile's height (60vh when broadcasting).
+  const mapArtSizes = isBroadcast
+    ? "(min-width: 1280px) 107vh, 100vw"
+    : "(min-width: 1280px) 570px, 100vw";
   const { state, ownership, vetoUrl } = veto;
   const phase = state.phase;
   const isLive = phase === "map-turns" || phase === "side-turns";
@@ -162,8 +167,9 @@ export default function VetoBoard({
                         <Image
                           alt={row.map ?? ""}
                           src={MAP_LIST_URL(mapUuid)}
-                          width={5000}
-                          height={5000}
+                          width={1920}
+                          height={1080}
+                          sizes={mapArtSizes}
                           className={`absolute inset-0 -z-10 size-full object-cover ${
                             isDimmed
                               ? "veto-tile-reveal-dead grayscale brightness-35 dark:brightness-30"
@@ -172,7 +178,7 @@ export default function VetoBoard({
                         />,
                       )}
                     {isPendingMap && isCurrentTurn && (
-                      <TilePreviewArt maps={maps} />
+                      <TilePreviewArt maps={maps} sizes={mapArtSizes} />
                     )}
                     <div className="flex h-full flex-row xl:flex-col gap-5 p-5 justify-between ">
                       <div
@@ -239,8 +245,8 @@ export default function VetoBoard({
                             <Image
                               alt={tileTeam.name ?? ""}
                               src={`${TEAM_LOGOS_URL}${tileTeam.Franchise.Brand.logo}`}
-                              width={5000}
-                              height={5000}
+                              width={80}
+                              height={80}
                               className={`size-10 xl:size-20 ${
                                 isGreyedPending ? "grayscale opacity-60" : ""
                               } ${isBroadcast ? BROADCAST_REVEAL_CLASS : ""}`}
@@ -314,8 +320,8 @@ function SideChoiceLine({
         <Image
           alt={chooser.name ?? ""}
           src={`${TEAM_LOGOS_URL}${chooser.Franchise.Brand.logo}`}
-          width={100}
-          height={100}
+          width={40}
+          height={40}
           className={`${isBroadcast ? "size-10" : "size-5"}`}
         />
       )}

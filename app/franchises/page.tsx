@@ -23,7 +23,8 @@ export default async function Page() {
             alt="hero image"
             src="/franchise-hero.webp"
             width={5000}
-            height={5000}
+            height={2813}
+            sizes="(min-width: 1280px) 896px, 100vw"
             className="absolute inset-0 -z-10 size-full object-cover sm:object-top lg:object-[10%_10%] brightness-20"
           />
           <h1 className="text-3xl font-semibold tracking-tight text-pretty text-vdcRed xl:text-4xl">

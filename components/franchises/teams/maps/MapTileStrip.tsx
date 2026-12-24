@@ -25,6 +25,7 @@ export default function MapTileStrip({
                   src={row.splashUrl}
                   alt={row.map}
                   fill
+                  sizes="(min-width: 640px) 160px, 50vw"
                   className="object-cover brightness-50 grayscale"
                 />
               </div>

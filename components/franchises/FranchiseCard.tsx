@@ -24,8 +24,8 @@ export default function FranchiseCard({
             <Image
               src={`${TEAM_LOGOS_URL}${franchise.Brand!.logo}`}
               alt={franchise.slug}
-              height={250}
-              width={250}
+              width={120}
+              height={120}
               className="w-24 h-auto xl:w-30"
             />
           </div>

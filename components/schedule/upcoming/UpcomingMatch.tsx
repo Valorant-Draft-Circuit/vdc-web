@@ -37,8 +37,8 @@ export default function UpcomingMatch({ match }: { match: UpcomingMatchRow }) {
           <Image
             src={`${TEAM_LOGOS_URL}${homeTeam.Brand!.logo}`}
             alt={homeTeam.slug}
-            width={500}
-            height={500}
+            width={60}
+            height={60}
             className="size-15"
           />
         </Link>
@@ -52,8 +52,8 @@ export default function UpcomingMatch({ match }: { match: UpcomingMatchRow }) {
           <Image
             src={`${TEAM_LOGOS_URL}${awayTeam.Brand!.logo}`}
             alt={awayTeam.slug}
-            width={500}
-            height={500}
+            width={60}
+            height={60}
             className="size-15"
           />
         </Link>

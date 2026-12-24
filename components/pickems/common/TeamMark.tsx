@@ -21,6 +21,7 @@ export default function TeamMark({ logo, slug, name, size = "size-7" }: Props) {
           src={`${TEAM_LOGOS_URL}${logo}`}
           alt={name ?? slug}
           fill
+          sizes="40px"
           onError={() => setFailed(true)}
           className="object-contain"
         />

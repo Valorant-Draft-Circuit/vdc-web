@@ -17,6 +17,7 @@ export default function TeamLogo({
         src={`${TEAM_LOGOS_URL}${logo}`}
         alt={teamName ?? "team logo"}
         fill
+        sizes="40px"
         className="object-contain"
       />
     </span>

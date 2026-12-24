@@ -393,8 +393,9 @@ async function MatchOverview({
         <Image
           alt={gameOverview.gameID}
           src={bgImage}
-          width={50000}
-          height={50000}
+          width={1920}
+          height={1080}
+          sizes="(min-width: 1280px) 1216px, 100vw"
           className={`absolute inset-0 -z-10 size-full object-cover rounded-lg ${
             map
               ? "brightness-175 dark:brightness-90"
@@ -454,8 +455,8 @@ function OverviewScore({
       <Image
         alt={String(team?.id)}
         src={`${TEAM_LOGOS_URL}${team?.Franchise.Brand?.logo}`}
-        width={50000}
-        height={50000}
+        width={60}
+        height={60}
         className="size-10 xl:size-15 m-auto"
       />
       <h1
@@ -498,8 +499,8 @@ function TeamIdentity({
         <Image
           alt={`${teamBrand?.logo}`}
           src={`${TEAM_LOGOS_URL}${teamBrand?.logo}`}
-          width={500}
-          height={500}
+          width={200}
+          height={200}
           className="size-25 xl:size-50 drop-shadow-lg m-auto"
         />
       </Link>

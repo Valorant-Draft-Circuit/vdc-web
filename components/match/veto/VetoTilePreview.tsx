@@ -4,7 +4,13 @@ import { MAP_LIST_URL } from "@/lib/common/constants/maps";
 import Image from "next/image";
 import { useVetoSelection } from "./VetoSelectionContext";
 
-export function TilePreviewArt({ maps }: { maps: Record<string, string> }) {
+export function TilePreviewArt({
+  maps,
+  sizes,
+}: {
+  maps: Record<string, string>;
+  sizes: string;
+}) {
   const { selectedMap, remoteSelectedMap } = useVetoSelection();
   const previewMap = selectedMap ?? remoteSelectedMap;
   if (!previewMap) return null;
@@ -15,8 +21,9 @@ export function TilePreviewArt({ maps }: { maps: Record<string, string> }) {
     <Image
       alt={previewMap}
       src={MAP_LIST_URL(mapUuid)}
-      width={5000}
-      height={5000}
+      width={1920}
+      height={1080}
+      sizes={sizes}
       className="veto-tile-reveal absolute inset-0 -z-10 size-full rounded-lg object-cover brightness-55 dark:brightness-50"
     />
   );

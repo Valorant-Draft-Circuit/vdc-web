@@ -58,8 +58,8 @@ export default function BestGameCard({
           <Image
             src={mapImageUrl}
             alt={ref_.map ?? "Map"}
-            width={200}
-            height={200}
+            width={160}
+            height={90}
             className="rounded object-cover h-[88px] w-[88px]"
           />
         ) : (
