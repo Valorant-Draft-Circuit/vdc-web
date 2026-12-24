@@ -1,6 +1,5 @@
-import { SpanKind, type Context } from "@opentelemetry/api";
+import { SpanKind } from "@opentelemetry/api";
 import type { ReadableSpan, Span, SpanProcessor } from "@opentelemetry/sdk-trace";
-import { rayIdFrom } from "./cloudflare";
 import { requestMethod, requestTarget, responseStatus } from "./httpAttributes";
 import { redactQuery, redactSecrets } from "./redact";
 import { fallbackRoute } from "./routes";
@@ -38,7 +37,6 @@ function isProxyPass(span: ReadableSpan): boolean {
  * - Names request spans by route (`GET /player/[player]`). Requests Next gives
  *   no route are named by kind (`GET /_next/image`), and proxy passes
  *   `GET (proxy.ts)`, since the route isn't known until the render pass.
- * - Tags request spans with Cloudflare's Ray ID.
  * - Reports each request once to `recordRequest`, which feeds the
  *   request-duration histogram, whether or not its trace is kept. Proxy
  *   passes and SERVER spans nested in this process aren't counted.
@@ -48,14 +46,12 @@ export class RequestSpanProcessor implements SpanProcessor {
     private readonly recordRequest: (seconds: number, attributes: RequestAttributes) => void,
   ) {}
 
-  onStart(span: Span, parentContext: Context): void {
+  onStart(span: Span): void {
     if (span.kind !== SpanKind.SERVER) return;
     const target = span.attributes["http.target"];
     if (typeof target === "string") span.setAttribute("http.target", redactSecrets(target));
     const query = span.attributes["url.query"];
     if (typeof query === "string") span.setAttribute("url.query", redactQuery(query));
-    const rayId = rayIdFrom(parentContext);
-    if (rayId) span.setAttribute("cloudflare.ray_id", rayId);
   }
 
   onEnding(span: Span): void {

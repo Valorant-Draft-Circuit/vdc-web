@@ -9,6 +9,7 @@ import {
   touchLobby,
 } from "./lib/server/mapbanLobbies";
 import { MAPBAN_LOBBY_SWEEP_INTERVAL_MS } from "./lib/common/mapbanLobbyConfig";
+import { clientIpFrom } from "./lib/common/rateLimit";
 
 const dev = process.env.NODE_ENV !== "production";
 const port = Number(process.env.PORT ?? 3000);
@@ -34,16 +35,11 @@ const socketsByIp = new Map<string, number>();
 let socketCount = 0;
 
 function clientIp(req: IncomingMessage): string {
-  const header = (name: string) => {
+  const get = (name: string) => {
     const value = req.headers[name];
-    return Array.isArray(value) ? value[0] : value;
+    return (Array.isArray(value) ? value[0] : value) ?? null;
   };
-  return (
-    header("cf-connecting-ip") ??
-    header("x-forwarded-for")?.split(",")[0]?.trim() ??
-    req.socket.remoteAddress ??
-    "unknown"
-  );
+  return clientIpFrom({ get }, req.socket.remoteAddress);
 }
 
 /** Browsers always send Origin on a WebSocket handshake; it must be this site. */
