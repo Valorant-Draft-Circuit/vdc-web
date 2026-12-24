@@ -12,10 +12,7 @@ export const CustomPrismaAdapter = {
   linkAccount(data) {
     delete data.sub;
     delete data.id_token;
-    if (data.provider === "riot" && data.user?.name) {
-      data.riotIGN = data.user.name;
-      data.id_token = "";
-    }
+    // The Riot ID is saved by onLinkAccount (signInEvents.ts) right after this.
     return prisma.account.create({ data: data });
   },
 

@@ -4,15 +4,46 @@ import { signIn } from "next-auth/react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { DISCORD_LINK } from "@/lib/common/constants/urls";
+
+// Auth.js sends sign-in and link failures here as ?error=<type>. Only these
+// fixed messages are shown, never the parameter itself. A Riot account that's
+// linked to someone else stays vague on purpose.
+type ErrorMessage = { message: string; ticket: string };
+const ERROR_MESSAGES = new Map<string, ErrorMessage>([
+  [
+    "OAuthAccountNotLinked",
+    {
+      message: "That Riot account couldn't be linked.",
+      ticket: "If you think that's a mistake, open a ticket in our",
+    },
+  ],
+]);
+const DEFAULT_ERROR: ErrorMessage = {
+  message: "Something went wrong signing in. Please try again.",
+  ticket: "If it keeps happening, open a ticket in our",
+};
 
 function SignInNotice() {
   const error = useSearchParams().get("error");
-  if (error !== "riot-link-only") return null;
+  if (!error) return null;
+  if (error === "riot-link-only") {
+    return (
+      <h2 className="mb-2 text-sm text-vdcWhite">
+        Sign in with Discord first, then link your Riot account from your
+        account page.
+      </h2>
+    );
+  }
+  const { message, ticket } = ERROR_MESSAGES.get(error) ?? DEFAULT_ERROR;
   return (
-    <h2 className="mb-2 text-sm text-vdcWhite">
-      Sign in with Discord first, then link your Riot account from your account
-      page.
-    </h2>
+    <p role="alert" className="mb-2 text-sm text-vdcWhite">
+      {message} {ticket}{" "}
+      <a href={DISCORD_LINK} className="underline hover:text-vdcRed">
+        Discord
+      </a>
+      .
+    </p>
   );
 }
 

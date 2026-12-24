@@ -4,6 +4,7 @@ import {
   syncPlayerIndex,
   type PlayerIndexSyncResult,
 } from "@/lib/meilisearch/syncPlayerIndex";
+import { markError, withSpan } from "@/lib/telemetry/api";
 
 const DEFAULT_HOUR_UTC = 10;
 const BOOT_DELAY_MS = 5 * 60 * 1000;
@@ -38,18 +39,24 @@ export async function runPlayerIndexSync(
   }
 }
 
-/** Scheduled runs also wait for the search server so the outcome is logged. */
+/**
+ * Scheduled runs also wait for the search server so the outcome is logged.
+ * Each run is one trace, with its database and search calls inside.
+ */
 async function runScheduled(trigger: Trigger) {
-  try {
-    const result = await runPlayerIndexSync(trigger);
-    if (!result) return;
-    for (const taskUid of result.taskUids) {
-      await meilisearchClient.waitForTaskCompletion(taskUid, TASK_WAIT_MS);
+  await withSpan("search rebuild", { "vdc.search.trigger": trigger }, async () => {
+    try {
+      const result = await runPlayerIndexSync(trigger);
+      if (!result) return;
+      for (const taskUid of result.taskUids) {
+        await meilisearchClient.waitForTaskCompletion(taskUid, TASK_WAIT_MS);
+      }
+      console.log(`[search] ${trigger} rebuild finished`);
+    } catch (error) {
+      console.error(`[search] ${trigger} rebuild failed`, error);
+      markError(error);
     }
-    console.log(`[search] ${trigger} rebuild finished`);
-  } catch (error) {
-    console.error(`[search] ${trigger} rebuild failed`, error);
-  }
+  });
 }
 
 /**
