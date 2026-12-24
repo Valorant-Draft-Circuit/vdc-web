@@ -12,7 +12,9 @@ export default async function Page() {
             alt="hero image"
             src="/player-search-hero.webp"
             width={5000}
-            height={5000}
+            height={2813}
+            // Shown at up to 1216px, but too dark for the extra detail to be visible.
+            sizes="(min-width: 1280px) 1024px, 100vw"
             className="absolute inset-0 -z-10 size-full object-cover sm:object-top lg:object-[10%_50%] brightness-20"
           />
           <h1 className="text-3xl font-semibold tracking-tight  text-vdcRed xl:text-4xl">

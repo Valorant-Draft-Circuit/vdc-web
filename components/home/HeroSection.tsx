@@ -22,8 +22,9 @@ export default async function HeroSection({
         <Image
           alt="hero image"
           src="/hero-section.webp"
-          width={5000}
-          height={5000}
+          width={2220}
+          height={2160}
+          sizes="100vw"
           className="absolute inset-0 -z-10 size-full object-cover sm:object-top lg:object-[10%_10%] xl:scale-150 xl:absolute xl:left-20 xl:top-20 brightness-65 "
         />
         <div

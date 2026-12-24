@@ -146,8 +146,8 @@ export default async function PlayerInfo({
                 <Image
                   alt={playerTeam.Franchise.slug}
                   src={`${TEAM_LOGOS_URL}${playerTeam.Franchise.Brand.logo}`}
-                  width={250}
-                  height={250}
+                  width={40}
+                  height={40}
                   className="size-5 xl:size-7 my-auto drop-shadow-xl"
                 />
               )}
@@ -222,8 +222,9 @@ function ProfileBanner({ playerInfo }: { playerInfo: PlayerProfile }) {
       alt={playerInfo.name ?? ""}
       src={playerInfo.image ?? "/vdc-flame.svg"}
       fallbackSrc="/vdc-flame.svg"
-      width={5000}
-      height={5000}
+      width={512}
+      height={512}
+      sizes="(min-width: 1280px) 350px, (min-width: 640px) 40vw, 67vw"
       className="absolute pointer-events-none inset-0 size-full object-contain z-0 sm:object-right xl:z-10 justify-self-end brightness-50 opacity-80 drop-shadow-lg"
     />
   );

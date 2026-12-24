@@ -110,8 +110,9 @@ export default async function Page({ params, searchParams }: Props) {
           <Image
             alt={franchiseInfo!.slug}
             src={`${TEAM_LOGOS_URL}${franchiseInfo!.Brand?.logo}`}
-            width={5000}
-            height={5000}
+            width={1000}
+            height={1000}
+            sizes="400px"
             className="absolute pointer-events-none inset-0 size-full object-contain sm:right-5 z-0 sm:object-right xl:z-10 justify-self-end brightness-70 drop-shadow-lg"
           />
           <div className="flex flex-col z-20 tracking-tight text-pretty drop-shadow-lg rounded-2xl p-3 sm:w-1/2 text-vdcWhite gap-2">

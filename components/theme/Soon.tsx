@@ -15,7 +15,8 @@ export default function Soon() {
           src={"/vdcTech.webp"}
           alt="VDC Tech Logo"
           width={500}
-          height={50}
+          height={257}
+          sizes="500px"
         />
       </div>
     </div>

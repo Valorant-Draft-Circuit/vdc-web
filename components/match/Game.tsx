@@ -55,8 +55,9 @@ export default function Game({
         <Image
           alt={game.map ?? ""}
           src={MAP_LIST_URL(mapUuid)}
-          width={5000}
-          height={5000}
+          width={1920}
+          height={1080}
+          sizes="(min-width: 1280px) 1216px, 100vw"
           className="absolute inset-0 -z-10 size-full object-cover rounded-lg brightness-55 dark:brightness-50"
         />
       )}

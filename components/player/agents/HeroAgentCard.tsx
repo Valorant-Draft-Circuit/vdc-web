@@ -71,8 +71,8 @@ export default function HeroAgentCard({
               <Image
                 src={catalog.displayIconUrl}
                 alt={catalog.displayName}
-                width={200}
-                height={200}
+                width={64}
+                height={64}
                 className="rounded-md size-16"
               />
             )}

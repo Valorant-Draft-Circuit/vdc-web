@@ -218,6 +218,7 @@ export default function AdvancePicker({
                       src={`${TEAM_LOGOS_URL}${team.logo}`}
                       alt={team.name}
                       fill
+                      sizes="84px"
                       className="object-contain"
                     />
                   </div>

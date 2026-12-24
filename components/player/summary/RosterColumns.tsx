@@ -73,8 +73,8 @@ function RosterRow({ entry, agents }: { entry: RosterEntry; agents: Agents }) {
     <Image
       src={AGENTURL(agents[normalizeAgentName(entry.agent)])}
       alt={entry.agent}
-      width={100}
-      height={100}
+      width={40}
+      height={40}
       className="size-4 rounded-sm text-[5px]"
     />
   );

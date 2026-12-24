@@ -163,8 +163,9 @@ function ComebineGame({
         <Image
           alt="map"
           src={mapUrl}
-          width={3000}
-          height={3000}
+          width={1920}
+          height={1080}
+          sizes="(min-width: 1280px) 810px, 100vw"
           className="absolute inset-0 -z-20 size-full object-cover brightness-30 rounded-md"
         />
       )}
@@ -270,8 +271,9 @@ function SeasonGame({
       <Image
         alt="map"
         src={mapUrl}
-        width={5000}
-        height={5000}
+        width={1920}
+        height={1080}
+        sizes="(min-width: 1280px) 810px, 100vw"
         className="absolute inset-0 -z-10 size-full object-cover brightness-30 rounded-md"
       />
       {isMvp && (
@@ -455,8 +457,8 @@ function IndividualOverview({
         <Image
           src={AGENTURL(agents[normalizeAgentName(agent)])}
           alt={agent}
-          width={500}
-          height={500}
+          width={56}
+          height={56}
           className="size-10 xl:size-14 text-xs rounded-md"
         />
       </div>
@@ -558,8 +560,8 @@ function TeamLogo({
         <Image
           src={`${TEAM_LOGOS_URL}${info.logoPath}`}
           alt={String(id)}
-          width={500}
-          height={500}
+          width={48}
+          height={48}
           className="size-10 xl:size-12 m-auto text-center w-fit"
         />
       </Link>

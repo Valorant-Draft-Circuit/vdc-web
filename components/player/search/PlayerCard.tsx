@@ -57,7 +57,7 @@ export default function PlayerCard({
           alt={player.discordName}
           src={bannerSrc ?? ""}
           fill
-          sizes="100vw"
+          sizes="384px"
           {...imageSourceProps(bannerSrc ?? "")}
           className="absolute pointer-events-none inset-0 object-cover -z-10 brightness-40 dark:brightness-20 rounded-xl"
         />
@@ -106,8 +106,8 @@ export default function PlayerCard({
                 <Image
                   src={`${TEAM_LOGOS_URL}${player.franchiseLogo}`}
                   alt={`${player.teamName} logo`}
-                  width={100}
-                  height={100}
+                  width={40}
+                  height={40}
                   className="size-5"
                 />
               )}

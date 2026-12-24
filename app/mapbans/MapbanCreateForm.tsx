@@ -66,8 +66,8 @@ function TeamLogo({ team }: { team: PickerTeam }) {
     <Image
       src={`${TEAM_LOGOS_URL}${team.logo}`}
       alt={team.name}
-      width={100}
-      height={100}
+      width={40}
+      height={40}
       className="size-6"
     />
   );

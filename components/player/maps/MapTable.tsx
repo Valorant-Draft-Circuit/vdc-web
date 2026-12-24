@@ -179,8 +179,8 @@ export default function MapTable({ rows, isCombine }: Props) {
                     <Image
                       src={row.splashUrl}
                       alt={row.map}
-                      width={300}
-                      height={300}
+                      width={60}
+                      height={60}
                       className="rounded w-12 h-8 object-cover"
                     />
                   ) : (

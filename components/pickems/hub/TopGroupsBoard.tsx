@@ -50,6 +50,7 @@ export default function TopGroupsBoard({ rows, season, boardTier }: Props) {
                     src={AGENTURL(row.image)}
                     alt={row.name}
                     fill
+                    sizes="24px"
                     className="object-cover"
                   />
                 </span>

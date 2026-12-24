@@ -74,6 +74,7 @@ export default function ReadonlyPicks({
                       src={`${TEAM_LOGOS_URL}${chip.logo}`}
                       alt={chip.name}
                       fill
+                      sizes="100px"
                       className="object-contain"
                     />
                   </div>

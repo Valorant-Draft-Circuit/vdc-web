@@ -42,8 +42,8 @@ export default function StandingsCard({
             <Image
               src={`${TEAM_LOGOS_URL}${standing.teamLogo}`}
               alt={standing.franchiseSlug}
-              width={250}
-              height={250}
+              width={80}
+              height={80}
               className="w-20 drop-shadow-md"
             />
           </div>

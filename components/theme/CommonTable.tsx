@@ -173,8 +173,8 @@ export default function CommonTable({
                     key={agent}
                     src={AGENTURL(agentUuid)}
                     alt={agent}
-                    width={500}
-                    height={500}
+                    width={40}
+                    height={40}
                     className="size-6 xl:size-7"
                   />
                 );

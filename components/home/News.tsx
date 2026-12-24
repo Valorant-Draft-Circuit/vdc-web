@@ -17,9 +17,10 @@ export default async function News() {
                 <Image
                   src={featured_image ?? "/vdc-flame.svg"}
                   alt={featured_image_alt ?? "Featured Image"}
-                  width={2000}
-                  height={1000}
-                  className="rounded-t-sm w-fit"
+                  width={1600}
+                  height={900}
+                  sizes="(min-width: 1280px) 33vw, 100vw"
+                  className="rounded-t-sm w-full"
                 />
               </div>
               <div className="bg-gray-200 dark:bg-vdcGrey p-4 xl:h-36 xl:w-full rounded-b-sm my-auto">
