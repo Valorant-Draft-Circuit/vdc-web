@@ -2,13 +2,11 @@ import {
   ROOT_CONTEXT,
   SpanKind,
   TraceFlags,
-  defaultTextMapGetter,
   trace,
   type Context,
 } from "@opentelemetry/api";
 import { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { describe, expect, it } from "vitest";
-import { CfRayPropagator } from "../cloudflare";
 import { createRequestSampler } from "../sampler";
 import { RequestSpanProcessor, type RequestAttributes } from "../spanProcessor";
 
@@ -239,21 +237,5 @@ describe("request spans", () => {
       currentNames(test, "/api/auth/callback/discord", "code=abc&state=xyz").end();
       expect((await test.exported())[0].attributes["url.query"]).toBe("code=REDACTED&state=REDACTED");
     });
-  });
-
-  it("tags request spans with the Cloudflare Ray ID", async () => {
-    const { serverSpan, exported } = setup();
-    const propagator = new CfRayPropagator();
-    const withRay = propagator.extract(
-      ROOT_CONTEXT,
-      { "cf-ray": "8f1c2a3b4c5d6e7f-IAD" },
-      defaultTextMapGetter,
-    );
-    serverSpan("/players/1", withRay).end();
-    expect((await exported())[0].attributes["cloudflare.ray_id"]).toBe("8f1c2a3b4c5d6e7f-IAD");
-
-    const forged = propagator.extract(ROOT_CONTEXT, { "cf-ray": "<script>" }, defaultTextMapGetter);
-    serverSpan("/players/1", forged).end();
-    expect((await exported())[1].attributes["cloudflare.ray_id"]).toBeUndefined();
   });
 });

@@ -22,7 +22,7 @@ let ipCounter = 0;
 function report(body: unknown, contentType = "application/csp-report", ip = `198.51.100.${++ipCounter}`) {
   return new Request("http://localhost/api/csp-report", {
     method: "POST",
-    headers: { "content-type": contentType, "cf-connecting-ip": ip },
+    headers: { "content-type": contentType, "do-connecting-ip": ip },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
 }

@@ -20,7 +20,6 @@ import { BatchSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { PrismaInstrumentation } from "@prisma/instrumentation";
 import { hostname } from "node:os";
 import { SCOPE, getMeter } from "./api";
-import { CfRayPropagator } from "./cloudflare";
 import { deploymentEnvironment, serviceName, serviceVersion } from "./config";
 import { installConsoleBridge } from "./consoleBridge";
 import { registerMemoryMetrics } from "./memoryMetrics";
@@ -112,11 +111,10 @@ export async function startTelemetry(): Promise<void> {
   });
   trace.setGlobalTracerProvider(tracerProvider);
   // AsyncLocalStorage carries the active span through awaits, which ties log lines to their request.
-  // traceparent goes out on fetch calls; cf-ray is only read, for cloudflare.ray_id on request spans.
   context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable());
   propagation.setGlobalPropagator(
     new CompositePropagator({
-      propagators: [new W3CTraceContextPropagator(), new W3CBaggagePropagator(), new CfRayPropagator()],
+      propagators: [new W3CTraceContextPropagator(), new W3CBaggagePropagator()],
     }),
   );
 

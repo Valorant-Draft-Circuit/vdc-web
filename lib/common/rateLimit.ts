@@ -28,10 +28,16 @@ export function isRateLimited(
 
 type HeaderSource = { get(name: string): string | null };
 
-export function clientIpFrom(headerSource: HeaderSource): string {
+/**
+ * The visitor's IP address. App Platform puts it in `do-connecting-ip`; its
+ * `x-forwarded-for` holds DigitalOcean's own ingress server, so that's only
+ * for other hosts.
+ */
+export function clientIpFrom(headerSource: HeaderSource, socketAddress?: string): string {
   return (
-    headerSource.get("cf-connecting-ip") ??
+    headerSource.get("do-connecting-ip") ??
     headerSource.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    socketAddress ??
     "unknown"
   );
 }
