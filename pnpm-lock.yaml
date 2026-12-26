@@ -82,8 +82,8 @@ importers:
         specifier: ^4.4.0
         version: 4.4.0
       html-to-image:
-        specifier: ^1.11.13
-        version: 1.11.13
+        specifier: ^2.3.2
+        version: 2.3.2
       meilisearch:
         specifier: ^0.64.2
         version: 0.64.2
@@ -2055,8 +2055,8 @@ packages:
   hermes-parser@0.25.1:
     resolution: {integrity: sha512-6pEjquH3rqaI6cYAXYPcz9MS4rY6R4ngRgrgfDshRptUZIc3lw0MCIJIGDj9++mfySOuPTHB4nrSW99BCvOPIA==}
 
-  html-to-image@1.11.13:
-    resolution: {integrity: sha512-cuOPoI7WApyhBElTTb9oqsawRvZ0rHhaHwghRLlTuffoD1B2aDemlCruLeZrUIIdvG7gs9xeELEPm6PhuASqrg==}
+  html-to-image@2.3.2:
+    resolution: {integrity: sha512-Q1hwtdathFJx85RAgx8y4o8Hfp1jEJYJ3WGWLLos7lxTRbVDzji0yozN19Hk9sbfcdF/45CKCkPsVFs6NVRgog==}
 
   https-proxy-agent@5.0.1:
     resolution: {integrity: sha512-dFcAjpTQFgoLMzC2VwU+C/CbS7uRL0lWmxDITmqm7C+7F0Odmj6s9l6alZc6AELXhrnggM2CeWSXHGOdX2YtwA==}
@@ -5027,7 +5027,7 @@ snapshots:
     dependencies:
       hermes-estree: 0.25.1
 
-  html-to-image@1.11.13: {}
+  html-to-image@2.3.2: {}
 
   https-proxy-agent@5.0.1:
     dependencies:
