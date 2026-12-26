@@ -34,7 +34,7 @@
     "@opentelemetry/sdk-trace": "3.2.0",
     "@prisma/client": "6.19.3",
     "@prisma/instrumentation": "6.19.3",
-    "@tanstack/react-table": "^8.21.3",
+    "@tanstack/react-table": "^9.3.7",
     "@tryghost/content-api": "^1.12.16",
     "date-fns": "^4.4.0",
     "html-to-image": "^1.11.13",
